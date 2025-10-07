@@ -85,6 +85,9 @@ android {
     composeOptions {
         kotlinCompilerExtensionVersion compose_compiler_version
     }
+    testOptions {
+        unitTests.includeAndroidResources = true
+    }
     packagingOptions {
         resources {
             excludes += '/META-INF/{AL2.0,LGPL2.1}'
@@ -166,14 +169,20 @@ dependencies {
     implementation 'sh.calvin.reorderable:reorderable:2.5.1'
 
     testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.1'
+    testImplementation 'app.cash.turbine:turbine:1.1.0'
+    testImplementation 'androidx.test:core-ktx:1.6.1'
+    testImplementation 'org.robolectric:robolectric:4.12.1'
+    testImplementation 'com.squareup.okhttp3:mockwebserver:4.12.0'
+    testImplementation 'com.squareup.okhttp3:okhttp-tls:4.12.0'
     androidTestImplementation 'androidx.test.ext:junit:1.2.1'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.6.1'
     androidTestImplementation 'androidx.compose.ui:ui-test-junit4:1.8.3'
     androidTestImplementation 'androidx.test.uiautomator:uiautomator:2.3.0'
     androidTestImplementation 'tools.fastlane:screengrab:2.1.1'
 
-    debugImplementation 'androidx.compose.ui:ui-tooling'
-    debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.14'
+debugImplementation 'androidx.compose.ui:ui-tooling'
+debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.14'
 }
 
 kapt {
@@ -184,4 +193,3 @@ aboutLibraries {
 	// Remove the "generated" timestamp to allow for reproducible builds
 	excludeFields = ['generated']
 }
-

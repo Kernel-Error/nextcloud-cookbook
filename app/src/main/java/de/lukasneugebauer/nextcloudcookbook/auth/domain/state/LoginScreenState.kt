@@ -1,6 +1,7 @@
 package de.lukasneugebauer.nextcloudcookbook.auth.domain.state
 
 import android.net.Uri
+import de.lukasneugebauer.nextcloudcookbook.auth.domain.state.CertificateDialogState
 import de.lukasneugebauer.nextcloudcookbook.core.util.UiText
 
 data class LoginScreenState(
@@ -9,4 +10,5 @@ data class LoginScreenState(
     val passwordError: UiText? = null,
     val urlError: UiText? = null,
     val webViewUrl: Uri? = null,
+    val certificateDialog: CertificateDialogState? = null,
 )

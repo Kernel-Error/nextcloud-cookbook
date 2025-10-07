@@ -9,6 +9,8 @@ import de.lukasneugebauer.nextcloudcookbook.core.data.remote.ErrorResponseDeseri
 import de.lukasneugebauer.nextcloudcookbook.core.data.remote.NetworkInterceptor
 import de.lukasneugebauer.nextcloudcookbook.core.data.remote.response.ErrorResponse
 import de.lukasneugebauer.nextcloudcookbook.core.domain.model.NcAccount
+import de.lukasneugebauer.nextcloudcookbook.core.security.PinStore
+import de.lukasneugebauer.nextcloudcookbook.core.security.withHostPin
 import de.lukasneugebauer.nextcloudcookbook.core.util.addSuffix
 import de.lukasneugebauer.nextcloudcookbook.recipe.data.dto.NutritionDto
 import de.lukasneugebauer.nextcloudcookbook.recipe.data.remote.deserializer.NutritionDeserializer
@@ -32,6 +34,7 @@ class ApiProvider
     constructor(
         private val scope: CoroutineScope,
         private val httpLoggingInterceptor: HttpLoggingInterceptor,
+        private val pinStore: PinStore,
         private val preferencesManager: PreferencesManager,
     ) {
         private val gson =
@@ -58,7 +61,13 @@ class ApiProvider
                     ncAccount.token.isNotBlank() &&
                     ncAccount.url.isNotBlank()
                 ) {
-                    initRetrofitApi(ncAccount)
+                    val certificatePin =
+                        if (preferencesManager.allowSelfSignedCertificates()) {
+                            pinStore.getPin(ncAccount.url)
+                        } else {
+                            null
+                        }
+                    initRetrofitApi(ncAccount, certificatePin)
                 }
             }
         }
@@ -67,10 +76,13 @@ class ApiProvider
             _ncCookbookApiFlow.value = null
         }
 
-        private fun initRetrofitApi(ncAccount: NcAccount) {
+        private fun initRetrofitApi(
+            ncAccount: NcAccount,
+            certificatePin: String?,
+        ) {
             val authInterceptor = BasicAuthInterceptor(ncAccount.username, ncAccount.token)
 
-            val client =
+            val baseClient =
                 OkHttpClient.Builder()
                     .addInterceptor(httpLoggingInterceptor)
                     .addInterceptor(authInterceptor)
@@ -79,6 +91,8 @@ class ApiProvider
                     .readTimeout(30, TimeUnit.SECONDS)
                     .writeTimeout(30, TimeUnit.SECONDS)
                     .build()
+
+            val client = baseClient.withHostPin(ncAccount.url, certificatePin)
 
             val retrofit =
                 Retrofit.Builder()

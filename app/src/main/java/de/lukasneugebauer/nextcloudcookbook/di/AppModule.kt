@@ -9,6 +9,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import de.lukasneugebauer.nextcloudcookbook.BuildConfig
 import de.lukasneugebauer.nextcloudcookbook.core.data.PreferencesManager
+import de.lukasneugebauer.nextcloudcookbook.core.security.DataStorePinStore
+import de.lukasneugebauer.nextcloudcookbook.core.security.PinStore
 import de.lukasneugebauer.nextcloudcookbook.core.util.Constants.SHARED_PREFERENCES_KEY
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -48,4 +50,10 @@ object AppModule {
                     HttpLoggingInterceptor.Level.NONE
                 }
         }
+
+    @Provides
+    @Singleton
+    fun providePinStore(
+        @ApplicationContext context: Context,
+    ): PinStore = DataStorePinStore(context)
 }

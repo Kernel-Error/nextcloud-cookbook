@@ -62,6 +62,13 @@ To install through [Obtainium](https://github.com/ImranR98/Obtainium/tree/main?t
 - Stay awake on recipe screen
 - Settings
 - Import recipe via url
+- Trust self-signed certificates when explicitly approved
+
+## Security
+
+- The app performs per-host certificate pinning so that trusted fingerprints are stored only for the domains you approve.
+- When an SSL handshake fails, the Certificate Trust dialog surfaces the server identity, validity window, and SHA-256 fingerprint so you can verify it before trusting. Certificate rotations display both the new and previously stored fingerprints.
+- You can enable or disable the feature at any time from *Settings → Allow self-signed certificates*. When disabled, the dialog is suppressed and connections fall back to the default error flow.
 
 ## Planned features :checkered_flag:
 

@@ -5,17 +5,20 @@ import android.net.Uri
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -27,18 +30,22 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.rememberModalBottomSheetState
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -47,15 +54,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -63,6 +74,7 @@ import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.generated.destinations.HomeScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.LoginScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import de.lukasneugebauer.nextcloudcookbook.auth.domain.state.CertificateDialogState
 import de.lukasneugebauer.nextcloudcookbook.R
 import de.lukasneugebauer.nextcloudcookbook.core.presentation.MainGraph
 import de.lukasneugebauer.nextcloudcookbook.core.presentation.components.DefaultButton
@@ -73,6 +85,8 @@ import de.lukasneugebauer.nextcloudcookbook.core.presentation.components.Loader
 import de.lukasneugebauer.nextcloudcookbook.core.presentation.ui.theme.NextcloudCookbookTheme
 import de.lukasneugebauer.nextcloudcookbook.core.util.UiText
 import kotlinx.coroutines.launch
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 @Destination<MainGraph>
 @Composable
@@ -149,6 +163,14 @@ fun AnimatedVisibilityScope.LoginScreen(
                 viewModel.tryManualLogin(username, password, url)
                 keyboardController?.hide()
             },
+        )
+    }
+
+    uiState.certificateDialog?.let { dialogState ->
+        CertificateTrustDialog(
+            state = dialogState,
+            onDismiss = viewModel::onCertificateDialogDismiss,
+            onTrust = viewModel::onCertificateTrustConfirmed,
         )
     }
 }
@@ -241,6 +263,167 @@ fun LoginScreen(
                 onClearError = onClearError,
                 onManualLoginClick = onManualLoginClick,
             )
+        }
+    }
+}
+
+@Composable
+internal fun CertificateTrustDialog(
+    state: CertificateDialogState,
+    onDismiss: () -> Unit,
+    onTrust: () -> Unit,
+) {
+    val clipboardManager = LocalClipboardManager.current
+    val context = LocalContext.current
+    val copyLabel = stringResource(R.string.certificate_copy)
+    val copiedLabel = stringResource(R.string.certificate_copied)
+    val onCopy =
+        remember(clipboardManager, context, copiedLabel) {
+            { value: String ->
+                clipboardManager.setText(AnnotatedString(value))
+                Toast.makeText(context, copiedLabel, Toast.LENGTH_SHORT).show()
+            }
+        }
+
+    val dateFormatter =
+        remember {
+            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm").withZone(ZoneId.systemDefault())
+        }
+
+    val validFromText = remember(state.info.validFrom) { dateFormatter.format(state.info.validFrom) }
+    val validToText = remember(state.info.validTo) { dateFormatter.format(state.info.validTo) }
+    val titleRes =
+        if (state.isRotation) {
+            R.string.certificate_rotation_title
+        } else {
+            R.string.certificate_trust_title
+        }
+    val messageRes =
+        if (state.isRotation) {
+            R.string.certificate_rotation_message
+        } else {
+            R.string.certificate_trust_message
+        }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(onClick = onTrust) {
+                Text(text = stringResource(R.string.certificate_trust_button))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(text = stringResource(R.string.common_cancel))
+            }
+        },
+        title = { Text(text = stringResource(titleRes)) },
+        text = {
+            CertificateTrustDialogContent(
+                state = state,
+                messageRes = messageRes,
+                validFromText = validFromText,
+                validToText = validToText,
+                copyLabel = copyLabel,
+                onCopy = onCopy,
+            )
+        },
+    )
+}
+
+@Composable
+internal fun CertificateTrustDialogContent(
+    state: CertificateDialogState,
+    messageRes: Int,
+    validFromText: String,
+    validToText: String,
+    copyLabel: String,
+    onCopy: (String) -> Unit,
+) {
+    Column {
+        Text(text = stringResource(messageRes))
+        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_s)))
+        CertificateDetailRow(
+            label = stringResource(R.string.certificate_host),
+            value = state.info.host,
+        )
+        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_xs)))
+        CertificateDetailRow(
+            label = stringResource(R.string.certificate_subject),
+            value = state.info.subject,
+        )
+        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_xs)))
+        CertificateDetailRow(
+            label = stringResource(R.string.certificate_issuer),
+            value = state.info.issuer,
+        )
+        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_xs)))
+        Text(
+            text = stringResource(R.string.certificate_valid_from, validFromText),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_xs)))
+        Text(
+            text = stringResource(R.string.certificate_valid_to, validToText),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_s)))
+        CertificateFingerprintRow(
+            label = stringResource(R.string.certificate_fingerprint),
+            fingerprint = state.info.sha256Pin,
+            copyContentDescription = copyLabel,
+            onCopy = onCopy,
+        )
+        state.previousPin?.let { previous ->
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_s)))
+            CertificateFingerprintRow(
+                label = stringResource(R.string.certificate_previous_fingerprint),
+                fingerprint = previous,
+                copyContentDescription = copyLabel,
+                onCopy = onCopy,
+            )
+        }
+    }
+}
+
+@Composable
+private fun CertificateDetailRow(
+    label: String,
+    value: String,
+) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(text = label, style = MaterialTheme.typography.labelMedium)
+        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_xs)))
+        Text(text = value, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+@Composable
+private fun CertificateFingerprintRow(
+    label: String,
+    fingerprint: String,
+    copyContentDescription: String,
+    onCopy: (String) -> Unit,
+) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(text = label, style = MaterialTheme.typography.labelMedium)
+        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_xs)))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = fingerprint,
+                style = MaterialTheme.typography.bodyMedium,
+                fontFamily = FontFamily.Monospace,
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .padding(end = dimensionResource(R.dimen.padding_xs)),
+            )
+            IconButton(onClick = { onCopy(fingerprint) }) {
+                Icon(
+                    imageVector = Icons.Outlined.ContentCopy,
+                    contentDescription = copyContentDescription,
+                )
+            }
         }
     }
 }

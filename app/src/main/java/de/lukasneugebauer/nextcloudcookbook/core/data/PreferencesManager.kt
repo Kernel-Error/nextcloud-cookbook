@@ -15,6 +15,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import de.lukasneugebauer.nextcloudcookbook.core.domain.model.NcAccount
 import de.lukasneugebauer.nextcloudcookbook.core.domain.model.RecipeOfTheDay
 import de.lukasneugebauer.nextcloudcookbook.core.util.Constants.DEFAULT_RECIPE_OF_THE_DAY_ID
+import de.lukasneugebauer.nextcloudcookbook.settings.util.SettingsConstants.SELF_SIGNED_CERTS_DEFAULT
+import de.lukasneugebauer.nextcloudcookbook.settings.util.SettingsConstants.SELF_SIGNED_CERTS_KEY
 import de.lukasneugebauer.nextcloudcookbook.settings.util.SettingsConstants.STAY_AWAKE_DEFAULT
 import de.lukasneugebauer.nextcloudcookbook.settings.util.SettingsConstants.STAY_AWAKE_KEY
 import kotlinx.coroutines.flow.catch
@@ -132,6 +134,14 @@ class PreferencesManager
 
         fun setStayAwake(isStayAwake: Boolean) {
             sharedPreferences.edit { putBoolean(STAY_AWAKE_KEY, isStayAwake) }
+        }
+
+        fun allowSelfSignedCertificates(): Boolean {
+            return sharedPreferences.getBoolean(SELF_SIGNED_CERTS_KEY, SELF_SIGNED_CERTS_DEFAULT)
+        }
+
+        fun setAllowSelfSignedCertificates(allow: Boolean) {
+            sharedPreferences.edit { putBoolean(SELF_SIGNED_CERTS_KEY, allow) }
         }
 
         suspend fun updateNextcloudAccount(ncAccount: NcAccount) =

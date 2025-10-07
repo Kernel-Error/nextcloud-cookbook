@@ -30,6 +30,7 @@ class SettingsViewModel
             _uiState.update {
                 SettingsScreenState.Loaded(
                     isStayAwake = preferencesManager.getStayAwake(),
+                    allowSelfSignedCertificates = preferencesManager.allowSelfSignedCertificates(),
                 )
             }
         }
@@ -37,8 +38,23 @@ class SettingsViewModel
         fun setStayAwake(isStayAwake: Boolean) {
             preferencesManager.setStayAwake(isStayAwake = isStayAwake)
             _uiState.update {
+                val current = it as? SettingsScreenState.Loaded
                 SettingsScreenState.Loaded(
                     isStayAwake = isStayAwake,
+                    allowSelfSignedCertificates =
+                        current?.allowSelfSignedCertificates
+                            ?: preferencesManager.allowSelfSignedCertificates(),
+                )
+            }
+        }
+
+        fun setAllowSelfSignedCertificates(allow: Boolean) {
+            preferencesManager.setAllowSelfSignedCertificates(allow)
+            _uiState.update {
+                val current = it as? SettingsScreenState.Loaded
+                SettingsScreenState.Loaded(
+                    isStayAwake = current?.isStayAwake ?: preferencesManager.getStayAwake(),
+                    allowSelfSignedCertificates = allow,
                 )
             }
         }

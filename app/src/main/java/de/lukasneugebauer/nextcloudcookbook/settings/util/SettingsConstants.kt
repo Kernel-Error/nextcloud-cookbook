@@ -4,6 +4,9 @@ object SettingsConstants {
     const val STAY_AWAKE_KEY: String = "stay_awake"
     const val STAY_AWAKE_DEFAULT: Boolean = false
 
+    const val SELF_SIGNED_CERTS_KEY: String = "allow_self_signed_certs"
+    const val SELF_SIGNED_CERTS_DEFAULT: Boolean = false
+
     const val GITHUB_ISSUES_URL: String = "https://github.com/lneugebauer/nextcloud-cookbook/issues"
     const val GITHUB_URL: String = "https://github.com/lneugebauer/nextcloud-cookbook"
     const val LICENSE_URL: String = "https://github.com/lneugebauer/nextcloud-cookbook/blob/main/LICENSE"

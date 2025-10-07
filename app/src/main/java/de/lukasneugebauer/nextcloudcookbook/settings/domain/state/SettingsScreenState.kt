@@ -5,5 +5,6 @@ sealed interface SettingsScreenState {
 
     data class Loaded(
         val isStayAwake: Boolean,
+        val allowSelfSignedCertificates: Boolean,
     ) : SettingsScreenState
 }

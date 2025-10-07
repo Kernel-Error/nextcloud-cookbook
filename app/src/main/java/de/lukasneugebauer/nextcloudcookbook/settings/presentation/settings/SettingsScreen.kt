@@ -18,6 +18,7 @@ import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -84,8 +85,12 @@ fun AnimatedVisibilityScope.SettingsScreen(
                 SettingsLayout(
                     modifier = Modifier.padding(innerPadding),
                     isStayAwake = (uiState as SettingsScreenState.Loaded).isStayAwake,
+                    allowSelfSignedCertificates = (uiState as SettingsScreenState.Loaded).allowSelfSignedCertificates,
                     onStayAwakeChange = { isStayAwake ->
                         viewModel.setStayAwake(isStayAwake)
+                    },
+                    onAllowSelfSignedChange = { allow ->
+                        viewModel.setAllowSelfSignedCertificates(allow)
                     },
                     onLogoutClick = {
                         viewModel.logout {
@@ -148,7 +153,9 @@ fun SettingsTopBar(onNavIconClick: () -> Unit) {
 fun SettingsLayout(
     modifier: Modifier = Modifier,
     isStayAwake: Boolean,
+    allowSelfSignedCertificates: Boolean,
     onStayAwakeChange: (Boolean) -> Unit,
+    onAllowSelfSignedChange: (Boolean) -> Unit,
     onLogoutClick: () -> Unit,
     onPrivacyClick: () -> Unit,
     onLicenseClick: () -> Unit,
@@ -167,7 +174,12 @@ fun SettingsLayout(
                 .verticalScroll(state = rememberScrollState())
                 .then(modifier),
     ) {
-        SettingsGroupGeneral(isStayAwake = isStayAwake, onStayAwakeChange = onStayAwakeChange)
+        SettingsGroupGeneral(
+            isStayAwake = isStayAwake,
+            allowSelfSignedCertificates = allowSelfSignedCertificates,
+            onStayAwakeChange = onStayAwakeChange,
+            onAllowSelfSignedChange = onAllowSelfSignedChange,
+        )
         Spacer(modifier = Modifier.size(size = dimensionResource(R.dimen.padding_m)))
         SettingsGroupAccount(onLogoutClick = onLogoutClick)
         Spacer(modifier = Modifier.size(size = dimensionResource(R.dimen.padding_m)))
@@ -197,7 +209,9 @@ fun SettingsLayout(
 @Composable
 fun ColumnScope.SettingsGroupGeneral(
     isStayAwake: Boolean,
+    allowSelfSignedCertificates: Boolean,
     onStayAwakeChange: (Boolean) -> Unit,
+    onAllowSelfSignedChange: (Boolean) -> Unit,
 ) {
     Text(
         text = stringResource(R.string.settings_general),
@@ -221,6 +235,26 @@ fun ColumnScope.SettingsGroupGeneral(
             Switch(
                 checked = isStayAwake,
                 onCheckedChange = onStayAwakeChange,
+            )
+        },
+    )
+    ListItem(
+        headlineContent = {
+            Text(text = stringResource(R.string.settings_allow_self_signed))
+        },
+        supportingContent = {
+            Text(text = stringResource(R.string.settings_allow_self_signed_description))
+        },
+        leadingContent = {
+            Icon(
+                imageVector = Icons.Outlined.Security,
+                contentDescription = null,
+            )
+        },
+        trailingContent = {
+            Switch(
+                checked = allowSelfSignedCertificates,
+                onCheckedChange = onAllowSelfSignedChange,
             )
         },
     )
@@ -433,7 +467,9 @@ private fun SettingsContentPreview() {
     NextcloudCookbookTheme {
         SettingsLayout(
             isStayAwake = false,
+            allowSelfSignedCertificates = false,
             onStayAwakeChange = {},
+            onAllowSelfSignedChange = {},
             onLogoutClick = {},
             onPrivacyClick = {},
             onLicenseClick = {},

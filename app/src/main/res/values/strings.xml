@@ -5,6 +5,7 @@
     <string name="common_add">Add</string>
     <string name="common_ascending">Ascending</string>
     <string name="common_back">Back</string>
+    <string name="common_cancel">Cancel</string>
     <string name="common_categories">Categories</string>
     <string name="common_clear_input">Clear input</string>
     <string name="common_close">Close</string>
@@ -128,6 +129,8 @@
     <string name="settings_account">Account</string>
     <string name="settings_contribution">Contribution</string>
     <string name="settings_general">General</string>
+    <string name="settings_allow_self_signed">Allow self-signed certificates (advanced)</string>
+    <string name="settings_allow_self_signed_description">Show a trust prompt when connecting to servers with self-signed certificates. Only enable this if you can verify the fingerprint.</string>
     <string name="settings_github">GitHub</string>
     <string name="settings_github_sponsor">Become a GitHub sponsor</string>
     <string name="settings_hosted_on_github">This project is hosted on GitHub</string>
@@ -149,4 +152,18 @@
     <string name="settings_version_number">version %1$s (%2$d)</string>
     <string name="settings_version">Nextcloud Cookbook app</string>
     <string name="settings_where_to_report_issues">You can report bugs, enhancement proposals and feature requests at the GitHub issue tracker</string>
+    <string name="certificate_trust_title">Trust self-signed certificate?</string>
+    <string name="certificate_trust_message">The server certificate is not signed by a trusted authority. Review the details before continuing.</string>
+    <string name="certificate_rotation_title">Certificate changed</string>
+    <string name="certificate_rotation_message">The previously trusted certificate for this server has changed. Only trust the new certificate if you requested this change.</string>
+    <string name="certificate_host">Host</string>
+    <string name="certificate_subject">Subject</string>
+    <string name="certificate_issuer">Issuer</string>
+    <string name="certificate_valid_from">Valid from %1$s</string>
+    <string name="certificate_valid_to">Valid until %1$s</string>
+    <string name="certificate_fingerprint">SHA-256 fingerprint</string>
+    <string name="certificate_previous_fingerprint">Previously trusted fingerprint</string>
+    <string name="certificate_copy">Copy</string>
+    <string name="certificate_copied">Fingerprint copied to clipboard</string>
+    <string name="certificate_trust_button">Trust</string>
 </resources>
